@@ -1,5 +1,5 @@
 # pulsecheck
-Uptime &amp; network monitoring service with an AI agent that diagnoses incidents
+Uptime & network monitoring service with an AI agent that diagnoses incidents
 
 ## Running locally
 
