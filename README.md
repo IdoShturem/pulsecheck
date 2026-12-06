@@ -9,8 +9,12 @@ Requirements: [Docker](https://www.docker.com/products/docker-desktop/)
    ```bash
    cp .env.example .env
    ```
-2. Start the services:
+2. Start the services in the background:
    ```bash
-   docker compose up --build
+   docker compose up --build -d
    ```
-3. Open http://127.0.0.1:8000/docs
+3. Create the database tables:
+   ```bash
+   docker compose run --rm api alembic upgrade head
+   ```
+4. Open http://127.0.0.1:8000/docs
