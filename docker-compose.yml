@@ -1,4 +1,14 @@
 services:
+  migrate:
+    build: .
+    command: alembic upgrade head
+    env_file: .env
+    environment:
+      POSTGRES_HOST: db
+    depends_on:
+      db:
+        condition: service_healthy
+
   api:
     build: .
     env_file: .env
@@ -9,6 +19,8 @@ services:
     depends_on:
       db:
         condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
 
   db:
     image: postgres:17
