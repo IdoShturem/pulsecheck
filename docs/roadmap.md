@@ -53,6 +53,10 @@ Multi-region exists to tell "the site is down" apart from "there's a network pro
 ### Phase 3: Alerts
 State-change detection, webhook / email, flapping.
 
+- Rate limiting on login and sign-up (needs Redis from Phase 2).
+- Email verification on sign-up; it would also stop sign-up from revealing
+  which emails are registered.
+
 ### Before Phase 4: Reproducible builds
 A dependency lock file (e.g. `pip-tools` or `uv`), together with CI.
 `requirements.txt` pins only direct dependencies; transitive ones float, so builds
