@@ -10,3 +10,10 @@ DATABASE_URL = URL.create(
     port=int(os.environ.get("POSTGRES_PORT", "5432")),
     database=os.environ["POSTGRES_DB"],
 )
+
+JWT_SECRET_KEY = os.environ["JWT_SECRET_KEY"]
+if len(JWT_SECRET_KEY) < 32:
+    raise RuntimeError("JWT_SECRET_KEY must be at least 32 characters long")
+
+JWT_ALGORITHM = "HS256"
+ACCESS_TOKEN_EXPIRE_MINUTES = 60
