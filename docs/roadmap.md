@@ -38,8 +38,8 @@ Multi-region exists to tell "the site is down" apart from "there's a network pro
 | `feature/database` | SQLAlchemy + Alembic, DB connection from the API | ✅ [#4](https://github.com/IdoShturem/pulsecheck/pull/4) |
 | `feature/users` | `User` model, first migration, password hashing, `POST /users` | ✅ [#5](https://github.com/IdoShturem/pulsecheck/pull/5) |
 | `chore/auto-migrations` | One-off `migrate` service in compose | ✅ [#6](https://github.com/IdoShturem/pulsecheck/pull/6) |
-| `docs/planning` | This roadmap and the first decision record | in progress |
-| `feature/auth` | Login, JWT, an endpoint that requires a logged-in user | next |
+| `docs/planning` | This roadmap and the first decision record | ✅ [#7](https://github.com/IdoShturem/pulsecheck/pull/7) |
+| `feature/auth` | Login, JWT, an endpoint that requires a logged-in user | in progress |
 | `feature/monitors-crud` | `monitors` table + CRUD; a user only sees their own monitors | |
 | tests / docs | pytest for the endpoints, a real README | |
 
@@ -52,6 +52,10 @@ Multi-region exists to tell "the site is down" apart from "there's a network pro
 
 ### Phase 3: Alerts
 State-change detection, webhook / email, flapping.
+
+- Rate limiting on login and sign-up (needs Redis from Phase 2).
+- Email verification on sign-up; it would also stop sign-up from revealing
+  which emails are registered.
 
 ### Before Phase 4: Reproducible builds
 A dependency lock file (e.g. `pip-tools` or `uv`), together with CI.
