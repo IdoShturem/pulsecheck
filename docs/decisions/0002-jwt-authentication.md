@@ -2,7 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-12-08
-- Implemented in: `feature/auth`
+- Implemented in: [#8](https://github.com/IdoShturem/pulsecheck/pull/8)
 
 ## Context
 
