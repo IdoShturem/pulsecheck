@@ -45,6 +45,12 @@ Why: PulseCheck is API-first, and a bearer token in a header works the same from
 dashboard, a script or `curl`. Following FastAPI's documented approach means less
 custom security code. JWT is also widely used and worth understanding first-hand.
 
+`HS256` rather than a key pair such as `RS256`: with `HS256` one secret key both
+signs and verifies tokens. The same API issues and verifies them, so the key never
+needs to leave it, and one random string is simpler to manage than a key pair. If
+another service ever needs to verify tokens without being able to issue them,
+switch to a key pair; that change would get a new record.
+
 ## Consequences
 
 - A stolen token works until it expires. The short lifetime limits that window.
