@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -37,3 +37,23 @@ def list_monitors(
         .where(Monitor.user_id == current_user.id)
         .order_by(Monitor.id)
     ).all()
+
+
+@router.get("/{monitor_id}", response_model=MonitorRead)
+def get_monitor(
+    monitor_id: int,
+    current_user: User = Depends(get_current_user),
+    session: Session = Depends(get_session),
+):
+    monitor = session.scalar(
+        select(Monitor).where(
+            Monitor.id == monitor_id,
+            Monitor.user_id == current_user.id,
+        )
+    )
+    if monitor is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Monitor not found",
+        )
+    return monitor
