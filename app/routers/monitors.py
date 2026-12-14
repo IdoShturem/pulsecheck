@@ -1,4 +1,5 @@
 from fastapi import APIRouter, Depends, status
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.auth import get_current_user
@@ -24,3 +25,15 @@ def create_monitor(
     session.commit()
     session.refresh(monitor)
     return monitor
+
+
+@router.get("", response_model=list[MonitorRead])
+def list_monitors(
+    current_user: User = Depends(get_current_user),
+    session: Session = Depends(get_session),
+):
+    return session.scalars(
+        select(Monitor)
+        .where(Monitor.user_id == current_user.id)
+        .order_by(Monitor.id)
+    ).all()
