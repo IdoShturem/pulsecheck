@@ -30,6 +30,11 @@ class MonitorCreate(BaseModel):
     url: MonitorUrl
 
 
+class MonitorUpdate(BaseModel):
+    name: str | None = Field(default=None, min_length=1, max_length=255)
+    url: MonitorUrl | None = None
+
+
 class MonitorRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
