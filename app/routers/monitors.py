@@ -78,3 +78,14 @@ def update_monitor(
     session.commit()
     session.refresh(monitor)
     return monitor
+
+
+@router.delete("/{monitor_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_monitor(
+    monitor_id: int,
+    current_user: User = Depends(get_current_user),
+    session: Session = Depends(get_session),
+):
+    monitor = get_own_monitor(session, monitor_id, current_user)
+    session.delete(monitor)
+    session.commit()
