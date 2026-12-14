@@ -8,10 +8,12 @@ from sqlalchemy.orm import Session
 from app.auth import authenticate_user, get_current_user
 from app.db import engine, get_session
 from app.models import User
+from app.routers import monitors
 from app.schemas import Token, UserCreate, UserRead
 from app.security import create_access_token, hash_password
 
 app = FastAPI(title="PulseCheck")
+app.include_router(monitors.router)
 
 
 @app.get("/health")
