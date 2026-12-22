@@ -40,7 +40,7 @@ Multi-region exists to tell "the site is down" apart from "there's a network pro
 | `chore/auto-migrations` | One-off `migrate` service in compose | ✅ [#6](https://github.com/IdoShturem/pulsecheck/pull/6) |
 | `docs/planning` | This roadmap and the first decision record | ✅ [#7](https://github.com/IdoShturem/pulsecheck/pull/7) |
 | `feature/auth` | Login, JWT, an endpoint that requires a logged-in user | ✅ [#8](https://github.com/IdoShturem/pulsecheck/pull/8) |
-| `feature/monitors-crud` | `monitors` table + CRUD; a user only sees their own monitors | |
+| `feature/monitors-crud` | `monitors` table + CRUD; a user only sees their own monitors | ✅ [#9](https://github.com/IdoShturem/pulsecheck/pull/9) |
 | tests / docs | pytest for the endpoints, a real README | |
 
 ### Phase 2: Check engine
