@@ -8,6 +8,34 @@ def monitor(client, auth_headers):
     return client.post("/monitors", json=data, headers=auth_headers).json()
 
 
+def test_create_monitor(client, auth_headers):
+    """A new monitor is returned with its details."""
+    data = {"name": "Example", "url": "https://example.com/"}
+    response = client.post("/monitors", json=data, headers=auth_headers)
+
+    assert response.status_code == 201
+    assert response.json()["name"] == data["name"]
+    assert response.json()["url"] == data["url"]
+
+
+def test_update_monitor(client, monitor, auth_headers):
+    """PATCH changes only the fields that were sent."""
+    url = f"/monitors/{monitor['id']}"
+    response = client.patch(url, json={"name": "New name"}, headers=auth_headers)
+
+    assert response.status_code == 200
+    assert response.json() == {**monitor, "name": "New name"}
+    assert client.get(url, headers=auth_headers).json() == response.json()
+
+
+def test_delete_monitor(client, monitor, auth_headers):
+    """A deleted monitor no longer exists."""
+    url = f"/monitors/{monitor['id']}"
+
+    assert client.delete(url, headers=auth_headers).status_code == 204
+    assert client.get(url, headers=auth_headers).status_code == 404
+
+
 def test_list_only_own_monitors(client, monitor, auth_headers, other_auth_headers):
     """Each user lists only their own monitors."""
     own_list = client.get("/monitors", headers=auth_headers)
