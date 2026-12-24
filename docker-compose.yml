@@ -22,6 +22,22 @@ services:
       migrate:
         condition: service_completed_successfully
 
+  test:
+    build:
+      context: .
+      target: test
+    env_file: .env
+    environment:
+      POSTGRES_HOST: db
+      POSTGRES_DB: pulsecheck_test
+    volumes:
+      - .:/code
+    depends_on:
+      db:
+        condition: service_healthy
+    profiles:
+      - test
+
   db:
     image: postgres:17
     env_file: .env

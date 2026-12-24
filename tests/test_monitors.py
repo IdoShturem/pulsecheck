@@ -1,0 +1,89 @@
+import pytest
+
+
+@pytest.fixture
+def monitor(client, auth_headers):
+    """Monitor that belongs to the first user."""
+    data = {"name": "Example", "url": "https://example.com/"}
+    return client.post("/monitors", json=data, headers=auth_headers).json()
+
+
+def test_create_monitor(client, auth_headers):
+    """A new monitor is returned with its details."""
+    data = {"name": "Example", "url": "https://example.com/"}
+    response = client.post("/monitors", json=data, headers=auth_headers)
+
+    assert response.status_code == 201
+    assert response.json()["name"] == data["name"]
+    assert response.json()["url"] == data["url"]
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"name": ""},
+        {"url": "not-a-url"},
+        {"url": "ftp://example.com/"},
+        {"url": "https://example.com/".ljust(2049, "a")},
+    ],
+    ids=["empty name", "not a URL", "not HTTP", "URL too long"],
+)
+def test_create_monitor_invalid_input(client, auth_headers, changes):
+    """Invalid monitor data is rejected."""
+    data = {"name": "Example", "url": "https://example.com/"} | changes
+    response = client.post("/monitors", json=data, headers=auth_headers)
+
+    assert response.status_code == 422
+
+
+def test_update_monitor(client, monitor, auth_headers):
+    """PATCH changes only the fields that were sent."""
+    url = f"/monitors/{monitor['id']}"
+    response = client.patch(url, json={"name": "New name"}, headers=auth_headers)
+
+    assert response.status_code == 200
+    assert response.json() == {**monitor, "name": "New name"}
+    assert client.get(url, headers=auth_headers).json() == response.json()
+
+
+def test_delete_monitor(client, monitor, auth_headers):
+    """A deleted monitor no longer exists."""
+    url = f"/monitors/{monitor['id']}"
+
+    assert client.delete(url, headers=auth_headers).status_code == 204
+    assert client.get(url, headers=auth_headers).status_code == 404
+
+
+def test_list_only_own_monitors(client, monitor, auth_headers, other_auth_headers):
+    """Each user lists only their own monitors."""
+    own_list = client.get("/monitors", headers=auth_headers)
+    other_list = client.get("/monitors", headers=other_auth_headers)
+
+    assert own_list.json() == [monitor]
+    assert other_list.json() == []
+
+
+def test_get_other_users_monitor(client, monitor, auth_headers, other_auth_headers):
+    """Another user's monitor looks like it doesn't exist."""
+    url = f"/monitors/{monitor['id']}"
+
+    assert client.get(url, headers=other_auth_headers).status_code == 404
+    assert client.get(url, headers=auth_headers).json() == monitor
+
+
+def test_update_other_users_monitor(client, monitor, auth_headers, other_auth_headers):
+    """Another user's monitor can't be changed."""
+    url = f"/monitors/{monitor['id']}"
+    response = client.patch(url, json={"name": "Hacked"}, headers=other_auth_headers)
+
+    assert response.status_code == 404
+    assert client.get(url, headers=auth_headers).json() == monitor
+
+
+def test_delete_other_users_monitor(client, monitor, auth_headers, other_auth_headers):
+    """Another user's monitor can't be deleted."""
+    url = f"/monitors/{monitor['id']}"
+    response = client.delete(url, headers=other_auth_headers)
+
+    assert response.status_code == 404
+    assert client.get(url, headers=auth_headers).json() == monitor
