@@ -1,9 +1,13 @@
 import pytest
 from alembic import command
 from alembic.config import Config
+from fastapi.testclient import TestClient
 from sqlalchemy import create_engine, text
+from sqlalchemy.orm import Session
 
 from app.config import DATABASE_URL
+from app.db import engine, get_session
+from app.main import app
 
 
 @pytest.fixture(scope="session", autouse=True)
@@ -27,3 +31,27 @@ def prepare_test_database():
     admin_engine.dispose()
 
     command.upgrade(Config("alembic.ini"), "head")
+
+
+@pytest.fixture
+def connection():
+    """Database connection that is rolled back after the test."""
+    with engine.connect() as connection:
+        transaction = connection.begin()
+        yield connection
+        transaction.rollback()
+
+
+@pytest.fixture
+def client(connection):
+    """API client whose requests use the test connection."""
+
+    def get_test_session():
+        """Replace get_session during tests."""
+        # With savepoints, commit() in the app doesn't end the outer transaction.
+        with Session(connection, join_transaction_mode="create_savepoint") as session:
+            yield session
+
+    app.dependency_overrides[get_session] = get_test_session
+    yield TestClient(app)
+    app.dependency_overrides.clear()
