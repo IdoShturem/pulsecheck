@@ -17,3 +17,18 @@ def test_create_user_duplicate_email(client):
 
     assert first.status_code == 201
     assert second.status_code == 409
+
+
+def test_read_current_user(client, auth_headers):
+    """A logged-in user can read their own details."""
+    response = client.get("/users/me", headers=auth_headers)
+
+    assert response.status_code == 200
+    assert response.json()["email"] == "user@example.com"
+
+
+def test_read_current_user_without_token(client):
+    """A request without a token is rejected."""
+    response = client.get("/users/me")
+
+    assert response.status_code == 401
