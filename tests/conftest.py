@@ -57,10 +57,21 @@ def client(connection):
     app.dependency_overrides.clear()
 
 
-@pytest.fixture
-def auth_headers(client):
-    """Authorization header of a logged-in user."""
-    email, password = "user@example.com", "test-password"
+def log_in_new_user(client, email):
+    """Sign up a user and return their Authorization header."""
+    password = "test-password"
     client.post("/users", json={"email": email, "password": password})
     response = client.post("/token", data={"username": email, "password": password})
     return {"Authorization": f"Bearer {response.json()['access_token']}"}
+
+
+@pytest.fixture
+def auth_headers(client):
+    """Authorization header of a logged-in user."""
+    return log_in_new_user(client, "user@example.com")
+
+
+@pytest.fixture
+def other_auth_headers(client):
+    """Authorization header of a second logged-in user."""
+    return log_in_new_user(client, "other@example.com")
