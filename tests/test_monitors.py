@@ -18,6 +18,24 @@ def test_create_monitor(client, auth_headers):
     assert response.json()["url"] == data["url"]
 
 
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"name": ""},
+        {"url": "not-a-url"},
+        {"url": "ftp://example.com/"},
+        {"url": "https://example.com/".ljust(2049, "a")},
+    ],
+    ids=["empty name", "not a URL", "not HTTP", "URL too long"],
+)
+def test_create_monitor_invalid_input(client, auth_headers, changes):
+    """Invalid monitor data is rejected."""
+    data = {"name": "Example", "url": "https://example.com/"} | changes
+    response = client.post("/monitors", json=data, headers=auth_headers)
+
+    assert response.status_code == 422
+
+
 def test_update_monitor(client, monitor, auth_headers):
     """PATCH changes only the fields that were sent."""
     url = f"/monitors/{monitor['id']}"

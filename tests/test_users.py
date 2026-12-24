@@ -1,4 +1,5 @@
 import jwt
+import pytest
 
 USER = {"email": "user@example.com", "password": "test-password"}
 
@@ -19,6 +20,21 @@ def test_create_user_duplicate_email(client):
 
     assert first.status_code == 201
     assert second.status_code == 409
+
+
+@pytest.mark.parametrize(
+    "data",
+    [
+        {"email": "not-an-email", "password": "test-password"},
+        {"email": "user@example.com", "password": "short"},
+    ],
+    ids=["invalid email", "short password"],
+)
+def test_create_user_invalid_input(client, data):
+    """Invalid sign-up data is rejected."""
+    response = client.post("/users", json=data)
+
+    assert response.status_code == 422
 
 
 def test_login_errors_look_the_same(client):
