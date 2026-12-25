@@ -21,6 +21,15 @@ def test_create_user_duplicate_email(client):
     assert second.status_code == 409
 
 
+def test_create_user_email_ignores_case(client):
+    """The same email in other casing is already registered."""
+    first = client.post("/users", json=USER)
+    second = client.post("/users", json={**USER, "email": "User@Example.com"})
+
+    assert first.status_code == 201
+    assert second.status_code == 409
+
+
 @pytest.mark.parametrize(
     "data",
     [
@@ -50,6 +59,16 @@ def test_login_errors_look_the_same(client):
     assert wrong_password.status_code == 401
     assert unknown_email.status_code == 401
     assert wrong_password.json() == unknown_email.json()
+
+
+def test_login_email_ignores_case(client):
+    """Login works with the email in any casing."""
+    client.post("/users", json=USER)
+    response = client.post(
+        "/token", data={"username": "User@Example.com", "password": USER["password"]}
+    )
+
+    assert response.status_code == 200
 
 
 def test_read_current_user(client, auth_headers):
