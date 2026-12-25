@@ -26,8 +26,9 @@ def test_create_user_duplicate_email(client):
     [
         {"email": "not-an-email", "password": "test-password"},
         {"email": "user@example.com", "password": "short"},
+        {"email": "user@example.com", "password": "a" * 129},
     ],
-    ids=["invalid email", "short password"],
+    ids=["invalid email", "short password", "long password"],
 )
 def test_create_user_invalid_input(client, data):
     """Invalid sign-up data is rejected."""
