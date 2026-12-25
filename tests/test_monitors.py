@@ -46,6 +46,45 @@ def test_update_monitor(client, monitor, auth_headers):
     assert client.get(url, headers=auth_headers).json() == response.json()
 
 
+def test_update_monitor_url(client, monitor, auth_headers):
+    """PATCH can change the URL and keep the name."""
+    url = f"/monitors/{monitor['id']}"
+    changes = {"url": "https://example.org/"}
+    response = client.patch(url, json=changes, headers=auth_headers)
+
+    assert response.status_code == 200
+    assert response.json() == {**monitor, **changes}
+    assert client.get(url, headers=auth_headers).json() == response.json()
+
+
+def test_update_monitor_null_fields(client, monitor, auth_headers):
+    """Fields sent as null keep their value."""
+    url = f"/monitors/{monitor['id']}"
+    changes = {"name": None, "url": None}
+    response = client.patch(url, json=changes, headers=auth_headers)
+
+    assert response.status_code == 200
+    assert client.get(url, headers=auth_headers).json() == monitor
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"name": ""},
+        {"url": "not-a-url"},
+        {"url": "https://example.com/".ljust(2049, "a")},
+    ],
+    ids=["empty name", "not a URL", "URL too long"],
+)
+def test_update_monitor_invalid_input(client, monitor, auth_headers, changes):
+    """Invalid changes are rejected and the monitor stays the same."""
+    url = f"/monitors/{monitor['id']}"
+    response = client.patch(url, json=changes, headers=auth_headers)
+
+    assert response.status_code == 422
+    assert client.get(url, headers=auth_headers).json() == monitor
+
+
 def test_delete_monitor(client, monitor, auth_headers):
     """A deleted monitor no longer exists."""
     url = f"/monitors/{monitor['id']}"
