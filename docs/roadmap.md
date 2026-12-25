@@ -41,7 +41,8 @@ Multi-region exists to tell "the site is down" apart from "there's a network pro
 | `docs/planning` | This roadmap and the first decision record | ✅ [#7](https://github.com/IdoShturem/pulsecheck/pull/7) |
 | `feature/auth` | Login, JWT, an endpoint that requires a logged-in user | ✅ [#8](https://github.com/IdoShturem/pulsecheck/pull/8) |
 | `feature/monitors-crud` | `monitors` table + CRUD; a user only sees their own monitors | ✅ [#9](https://github.com/IdoShturem/pulsecheck/pull/9) |
-| tests / docs | pytest for the endpoints, a real README | |
+| `refactor` | Per-domain modules, pytest for the endpoints | ✅ [#10](https://github.com/IdoShturem/pulsecheck/pull/10) |
+| comments / docs | Docstrings and comments in `app/`, a real README | |
 
 ### Phase 2: Check engine
 - arq workers + scheduling.
