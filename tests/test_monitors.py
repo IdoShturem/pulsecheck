@@ -87,3 +87,20 @@ def test_delete_other_users_monitor(client, monitor, auth_headers, other_auth_he
 
     assert response.status_code == 404
     assert client.get(url, headers=auth_headers).json() == monitor
+
+
+@pytest.mark.parametrize(
+    ("method", "path"),
+    [
+        ("POST", "/monitors"),
+        ("GET", "/monitors"),
+        ("GET", "/monitors/1"),
+        ("PATCH", "/monitors/1"),
+        ("DELETE", "/monitors/1"),
+    ],
+)
+def test_monitors_require_token(client, method, path):
+    """Every monitor endpoint rejects a request without a token."""
+    response = client.request(method, path)
+
+    assert response.status_code == 401

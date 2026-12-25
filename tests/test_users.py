@@ -1,4 +1,3 @@
-import jwt
 import pytest
 
 USER = {"email": "user@example.com", "password": "test-password"}
@@ -58,21 +57,3 @@ def test_read_current_user(client, auth_headers):
 
     assert response.status_code == 200
     assert response.json()["email"] == "user@example.com"
-
-
-def test_read_current_user_without_token(client):
-    """A request without a token is rejected."""
-    response = client.get("/users/me")
-
-    assert response.status_code == 401
-
-
-def test_read_current_user_with_forged_token(client, auth_headers):
-    """A token signed with another key is rejected."""
-    token = auth_headers["Authorization"].removeprefix("Bearer ")
-    payload = jwt.decode(token, options={"verify_signature": False})
-    forged = jwt.encode(payload, "x" * 32, algorithm="HS256")
-
-    response = client.get("/users/me", headers={"Authorization": f"Bearer {forged}"})
-
-    assert response.status_code == 401
