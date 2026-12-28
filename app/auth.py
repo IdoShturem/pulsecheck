@@ -16,11 +16,13 @@ oauth2_scheme = OAuth2PasswordBearer(tokenUrl="token")
 
 
 def authenticate_user(session: Session, email: str, password: str) -> User | None:
+    """Return the user if the email and password are correct, otherwise None."""
     user = None
     # Postgres text can't contain NUL, so no user can have such an email.
     if "\x00" not in email:
         user = session.scalar(select(User).where(User.email == email.lower()))
     if user is None:
+        # Verify anyway, so the response time doesn't reveal which emails exist.
         verify_password(password, DUMMY_PASSWORD_HASH)
         return None
     if not verify_password(password, user.password_hash):
@@ -32,6 +34,7 @@ def get_current_user(
     token: str = Depends(oauth2_scheme),
     session: Session = Depends(get_session),
 ) -> User:
+    """Return the user the token belongs to, or respond with 401."""
     credentials_exception = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
         detail="Could not validate credentials",
@@ -41,12 +44,15 @@ def get_current_user(
         payload = jwt.decode(
             token,
             JWT_SECRET_KEY,
+            # Never trust the algorithm named in the token itself.
             algorithms=[JWT_ALGORITHM],
+            # "exp" is checked only if present, so require it.
             options={"require": ["exp", "sub"]},
         )
     except InvalidTokenError:
         raise credentials_exception
     user = session.get(User, int(payload["sub"]))
+    # The user may have been deleted since the token was issued.
     if user is None:
         raise credentials_exception
     return user

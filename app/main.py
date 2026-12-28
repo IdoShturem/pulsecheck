@@ -13,8 +13,10 @@ app.include_router(monitors.router)
 
 @app.get("/health")
 def health():
+    """Report whether the API can reach its database."""
     try:
         with engine.connect() as connection:
+            # The simplest query that proves the database answers.
             connection.execute(text("SELECT 1"))
     except SQLAlchemyError:
         return JSONResponse(

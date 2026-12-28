@@ -16,6 +16,7 @@ MonitorId = Annotated[int, Path(ge=1, le=2**31 - 1)]
 
 
 def get_own_monitor(session: Session, monitor_id: int, user: User) -> Monitor:
+    """Return the user's monitor, or raise 404 if they have no such monitor."""
     monitor = session.scalar(
         select(Monitor).where(
             Monitor.id == monitor_id,
@@ -23,6 +24,7 @@ def get_own_monitor(session: Session, monitor_id: int, user: User) -> Monitor:
         )
     )
     if monitor is None:
+        # Not 403 for another user's monitor: it would reveal that the id exists.
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Monitor not found",
@@ -36,6 +38,7 @@ def create_monitor(
     current_user: User = Depends(get_current_user),
     session: Session = Depends(get_session),
 ):
+    """Create a monitor for the logged-in user."""
     monitor = Monitor(
         user_id=current_user.id,
         name=monitor_in.name,
@@ -52,6 +55,7 @@ def list_monitors(
     current_user: User = Depends(get_current_user),
     session: Session = Depends(get_session),
 ):
+    """Return all of the logged-in user's monitors."""
     return session.scalars(
         select(Monitor)
         .where(Monitor.user_id == current_user.id)
@@ -65,6 +69,7 @@ def get_monitor(
     current_user: User = Depends(get_current_user),
     session: Session = Depends(get_session),
 ):
+    """Return one of the logged-in user's monitors."""
     return get_own_monitor(session, monitor_id, current_user)
 
 
@@ -75,6 +80,7 @@ def update_monitor(
     current_user: User = Depends(get_current_user),
     session: Session = Depends(get_session),
 ):
+    """Update the name, the URL or both. Omitted or null fields stay the same."""
     monitor = get_own_monitor(session, monitor_id, current_user)
     if monitor_in.name is not None:
         monitor.name = monitor_in.name
@@ -91,6 +97,7 @@ def delete_monitor(
     current_user: User = Depends(get_current_user),
     session: Session = Depends(get_session),
 ):
+    """Delete one of the logged-in user's monitors."""
     monitor = get_own_monitor(session, monitor_id, current_user)
     session.delete(monitor)
     session.commit()
