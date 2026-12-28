@@ -23,11 +23,21 @@ def test_create_monitor(client, auth_headers):
     [
         {"name": ""},
         {"name": "a" * 256},
+        {"name": "a\x00b"},
         {"url": "not-a-url"},
         {"url": "ftp://example.com/"},
         {"url": "https://example.com/".ljust(2049, "a")},
+        {"url": "https://example.com/" + "\u05d0" * 400},
     ],
-    ids=["empty name", "name too long", "not a URL", "not HTTP", "URL too long"],
+    ids=[
+        "empty name",
+        "name too long",
+        "NUL in name",
+        "not a URL",
+        "not HTTP",
+        "URL too long",
+        "encoded URL too long",
+    ],
 )
 def test_create_monitor_invalid_input(client, auth_headers, changes):
     """Invalid monitor data is rejected."""
@@ -73,10 +83,11 @@ def test_update_monitor_null_fields(client, monitor, auth_headers):
     [
         {"name": ""},
         {"name": "a" * 256},
+        {"name": "a\x00b"},
         {"url": "not-a-url"},
         {"url": "https://example.com/".ljust(2049, "a")},
     ],
-    ids=["empty name", "name too long", "not a URL", "URL too long"],
+    ids=["empty name", "name too long", "NUL in name", "not a URL", "URL too long"],
 )
 def test_update_monitor_invalid_input(client, monitor, auth_headers, changes):
     """Invalid changes are rejected and the monitor stays the same."""
@@ -93,6 +104,15 @@ def test_delete_monitor(client, monitor, auth_headers):
 
     assert client.delete(url, headers=auth_headers).status_code == 204
     assert client.get(url, headers=auth_headers).status_code == 404
+
+
+@pytest.mark.parametrize("method", ["GET", "PATCH", "DELETE"])
+def test_monitor_id_out_of_range(client, auth_headers, method):
+    """An id too large for the database is rejected."""
+    url = f"/monitors/{2**31}"
+    response = client.request(method, url, json={}, headers=auth_headers)
+
+    assert response.status_code == 422
 
 
 def test_list_only_own_monitors(client, monitor, auth_headers, other_auth_headers):

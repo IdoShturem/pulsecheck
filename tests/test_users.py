@@ -71,6 +71,13 @@ def test_login_email_ignores_case(client):
     assert response.status_code == 200
 
 
+def test_login_email_with_nul(client):
+    """An email with a NUL character is treated as unknown."""
+    response = client.post("/token", data={"username": "a\x00b", "password": "x"})
+
+    assert response.status_code == 401
+
+
 def test_read_current_user(client, auth_headers):
     """A logged-in user can read their own details."""
     response = client.get("/users/me", headers=auth_headers)

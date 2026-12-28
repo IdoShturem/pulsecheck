@@ -42,6 +42,7 @@ Multi-region exists to tell "the site is down" apart from "there's a network pro
 | `feature/auth` | Login, JWT, an endpoint that requires a logged-in user | ✅ [#8](https://github.com/IdoShturem/pulsecheck/pull/8) |
 | `feature/monitors-crud` | `monitors` table + CRUD; a user only sees their own monitors | ✅ [#9](https://github.com/IdoShturem/pulsecheck/pull/9) |
 | `refactor` | Per-domain modules, pytest for the endpoints | ✅ [#10](https://github.com/IdoShturem/pulsecheck/pull/10) |
+| `chore/missing-tests` | Tests for tokens, monitor updates, input limits and `/health` failures | ✅ [#11](https://github.com/IdoShturem/pulsecheck/pull/11) |
 | comments / docs | Docstrings and comments in `app/`, a real README | |
 
 ### Phase 2: Check engine
