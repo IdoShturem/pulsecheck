@@ -1,4 +1,6 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, HTTPException, Path, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -8,6 +10,9 @@ from app.models import Monitor, User
 from app.schemas import MonitorCreate, MonitorRead, MonitorUpdate
 
 router = APIRouter(prefix="/monitors", tags=["monitors"])
+
+# The id column is a 32-bit integer; larger values make Postgres raise an error.
+MonitorId = Annotated[int, Path(ge=1, le=2**31 - 1)]
 
 
 def get_own_monitor(session: Session, monitor_id: int, user: User) -> Monitor:
@@ -56,7 +61,7 @@ def list_monitors(
 
 @router.get("/{monitor_id}", response_model=MonitorRead)
 def get_monitor(
-    monitor_id: int,
+    monitor_id: MonitorId,
     current_user: User = Depends(get_current_user),
     session: Session = Depends(get_session),
 ):
@@ -65,7 +70,7 @@ def get_monitor(
 
 @router.patch("/{monitor_id}", response_model=MonitorRead)
 def update_monitor(
-    monitor_id: int,
+    monitor_id: MonitorId,
     monitor_in: MonitorUpdate,
     current_user: User = Depends(get_current_user),
     session: Session = Depends(get_session),
@@ -82,7 +87,7 @@ def update_monitor(
 
 @router.delete("/{monitor_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_monitor(
-    monitor_id: int,
+    monitor_id: MonitorId,
     current_user: User = Depends(get_current_user),
     session: Session = Depends(get_session),
 ):

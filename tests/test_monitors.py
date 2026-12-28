@@ -95,6 +95,15 @@ def test_delete_monitor(client, monitor, auth_headers):
     assert client.get(url, headers=auth_headers).status_code == 404
 
 
+@pytest.mark.parametrize("method", ["GET", "PATCH", "DELETE"])
+def test_monitor_id_out_of_range(client, auth_headers, method):
+    """An id too large for the database is rejected."""
+    url = f"/monitors/{2**31}"
+    response = client.request(method, url, json={}, headers=auth_headers)
+
+    assert response.status_code == 422
+
+
 def test_list_only_own_monitors(client, monitor, auth_headers, other_auth_headers):
     """Each user lists only their own monitors."""
     own_list = client.get("/monitors", headers=auth_headers)
