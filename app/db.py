@@ -7,12 +7,13 @@ from app.config import DATABASE_URL
 
 
 class Base(DeclarativeBase):
-    pass
+    """Parent of all models; keeps the shared list of tables."""
 
 
 engine = create_engine(DATABASE_URL)
 
 
 def get_session() -> Iterator[Session]:
+    """Give each request its own session and close it afterwards."""
     with Session(engine) as session:
         yield session
