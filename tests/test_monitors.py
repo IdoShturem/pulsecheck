@@ -23,11 +23,19 @@ def test_create_monitor(client, auth_headers):
     [
         {"name": ""},
         {"name": "a" * 256},
+        {"name": "a\x00b"},
         {"url": "not-a-url"},
         {"url": "ftp://example.com/"},
         {"url": "https://example.com/".ljust(2049, "a")},
     ],
-    ids=["empty name", "name too long", "not a URL", "not HTTP", "URL too long"],
+    ids=[
+        "empty name",
+        "name too long",
+        "NUL in name",
+        "not a URL",
+        "not HTTP",
+        "URL too long",
+    ],
 )
 def test_create_monitor_invalid_input(client, auth_headers, changes):
     """Invalid monitor data is rejected."""
@@ -73,10 +81,11 @@ def test_update_monitor_null_fields(client, monitor, auth_headers):
     [
         {"name": ""},
         {"name": "a" * 256},
+        {"name": "a\x00b"},
         {"url": "not-a-url"},
         {"url": "https://example.com/".ljust(2049, "a")},
     ],
-    ids=["empty name", "name too long", "not a URL", "URL too long"],
+    ids=["empty name", "name too long", "NUL in name", "not a URL", "URL too long"],
 )
 def test_update_monitor_invalid_input(client, monitor, auth_headers, changes):
     """Invalid changes are rejected and the monitor stays the same."""

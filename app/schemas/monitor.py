@@ -3,16 +3,20 @@ from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, Field, HttpUrl, UrlConstraints
 
+# Postgres text can't contain NUL characters.
+MonitorName = Annotated[
+    str, Field(min_length=1, max_length=255, pattern=r"^[^\x00]*$")
+]
 MonitorUrl = Annotated[HttpUrl, UrlConstraints(max_length=2048)]
 
 
 class MonitorCreate(BaseModel):
-    name: str = Field(min_length=1, max_length=255)
+    name: MonitorName
     url: MonitorUrl
 
 
 class MonitorUpdate(BaseModel):
-    name: str | None = Field(default=None, min_length=1, max_length=255)
+    name: MonitorName | None = None
     url: MonitorUrl | None = None
 
 

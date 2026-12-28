@@ -16,7 +16,10 @@ oauth2_scheme = OAuth2PasswordBearer(tokenUrl="token")
 
 
 def authenticate_user(session: Session, email: str, password: str) -> User | None:
-    user = session.scalar(select(User).where(User.email == email.lower()))
+    user = None
+    # Postgres text can't contain NUL, so no user can have such an email.
+    if "\x00" not in email:
+        user = session.scalar(select(User).where(User.email == email.lower()))
     if user is None:
         verify_password(password, DUMMY_PASSWORD_HASH)
         return None
