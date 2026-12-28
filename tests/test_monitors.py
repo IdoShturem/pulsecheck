@@ -27,6 +27,7 @@ def test_create_monitor(client, auth_headers):
         {"url": "not-a-url"},
         {"url": "ftp://example.com/"},
         {"url": "https://example.com/".ljust(2049, "a")},
+        {"url": "https://example.com/" + "\u05d0" * 400},
     ],
     ids=[
         "empty name",
@@ -35,6 +36,7 @@ def test_create_monitor(client, auth_headers):
         "not a URL",
         "not HTTP",
         "URL too long",
+        "encoded URL too long",
     ],
 )
 def test_create_monitor_invalid_input(client, auth_headers, changes):
