@@ -7,6 +7,8 @@ from app.db import Base
 
 
 class Monitor(Base):
+    """A URL that a user wants to watch."""
+
     __tablename__ = "monitors"
 
     id: Mapped[int] = mapped_column(primary_key=True)

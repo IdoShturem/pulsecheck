@@ -1,3 +1,9 @@
+"""Application settings.
+
+Secrets and connection details come from environment variables; the app refuses
+to start if a required one is missing.
+"""
+
 import os
 
 from sqlalchemy import URL
@@ -12,6 +18,7 @@ DATABASE_URL = URL.create(
 )
 
 JWT_SECRET_KEY = os.environ["JWT_SECRET_KEY"]
+# A short key could be guessed offline from a single token.
 if len(JWT_SECRET_KEY) < 32:
     raise RuntimeError("JWT_SECRET_KEY must be at least 32 characters long")
 

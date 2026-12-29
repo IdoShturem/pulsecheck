@@ -14,6 +14,7 @@ router = APIRouter(tags=["users"])
 
 @router.post("/users", response_model=UserRead, status_code=status.HTTP_201_CREATED)
 def create_user(user_in: UserCreate, session: Session = Depends(get_session)):
+    """Register a new user. The email must not be registered already."""
     user = User(
         email=user_in.email.lower(),
         password_hash=hash_password(user_in.password),
@@ -22,6 +23,8 @@ def create_user(user_in: UserCreate, session: Session = Depends(get_session)):
     try:
         session.commit()
     except IntegrityError:
+        # Let the unique constraint decide: checking first would leave a gap
+        # in which two requests could register the same email.
         session.rollback()
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
@@ -36,6 +39,7 @@ def login(
     form_data: OAuth2PasswordRequestForm = Depends(),
     session: Session = Depends(get_session),
 ):
+    """Exchange an email and password for an access token."""
     user = authenticate_user(session, form_data.username, form_data.password)
     if user is None:
         raise HTTPException(
@@ -48,4 +52,5 @@ def login(
 
 @router.get("/users/me", response_model=UserRead)
 def read_current_user(current_user: User = Depends(get_current_user)):
+    """Return the logged-in user."""
     return current_user

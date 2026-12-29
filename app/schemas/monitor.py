@@ -20,16 +20,22 @@ MonitorUrl = Annotated[HttpUrl, AfterValidator(check_url_length)]
 
 
 class MonitorCreate(BaseModel):
+    """Data for a new monitor; the owner comes from the token."""
+
     name: MonitorName
     url: MonitorUrl
 
 
 class MonitorUpdate(BaseModel):
+    """Changes to a monitor; a missing or null field stays as it is."""
+
     name: MonitorName | None = None
     url: MonitorUrl | None = None
 
 
 class MonitorRead(BaseModel):
+    """Monitor details the API returns."""
+
     model_config = ConfigDict(from_attributes=True)
 
     id: int
