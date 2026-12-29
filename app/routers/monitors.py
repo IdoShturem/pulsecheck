@@ -20,7 +20,6 @@ def get_own_monitor(session: Session, monitor_id: int, user: User) -> Monitor:
     monitor = session.scalar(
         select(Monitor).where(
             Monitor.id == monitor_id,
-            Monitor.user_id == user.id,
         )
     )
     if monitor is None:
