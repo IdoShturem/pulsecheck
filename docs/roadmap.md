@@ -46,6 +46,13 @@ Multi-region exists to tell "the site is down" apart from "there's a network pro
 | `fix/input-limits` | Reject ids, names and URLs that exceed database limits | ✅ [#12](https://github.com/IdoShturem/pulsecheck/pull/12) |
 | `docs/comments-and-readme` | Docstrings and comments in `app/` | ✅ [#13](https://github.com/IdoShturem/pulsecheck/pull/13) |
 
+### Before Phase 2: Maintenance
+
+| Branch | Content | Status |
+|---|---|---|
+| `chore/opentelemetry-warning` | FastAPI upgrade that removes a deprecation warning | ✅ [#14](https://github.com/IdoShturem/pulsecheck/pull/14) |
+| `chore/ci` | GitHub Actions runs the tests on every PR | |
+
 ### Phase 2: Check engine
 - arq workers + scheduling.
 - DNS / TCP / TLS / HTTP checks done step by step (`socket.getaddrinfo` →
@@ -64,12 +71,12 @@ State-change detection, webhook / email, flapping.
   which emails are registered.
 
 ### Before Phase 4: Reproducible builds
-A dependency lock file (e.g. `pip-tools` or `uv`), together with CI.
+A dependency lock file (e.g. `pip-tools` or `uv`).
 `requirements.txt` pins only direct dependencies; transitive ones float, so builds
 on different machines or dates can differ.
 
 ### Phase 4: Cloud
-Terraform, AWS deploy, HTTPS, CI/CD.
+Terraform, AWS deploy, HTTPS, automatic deployment (CD).
 
 ### Phase 5: Multi-region
 A probe in a second region reporting to the central API.
