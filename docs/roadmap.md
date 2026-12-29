@@ -28,7 +28,7 @@ Multi-region exists to tell "the site is down" apart from "there's a network pro
 
 ## Phases
 
-### Phase 1: Local core (in progress)
+### Phase 1: Local core (done)
 
 | Branch | Content | Status |
 |---|---|---|
@@ -44,7 +44,7 @@ Multi-region exists to tell "the site is down" apart from "there's a network pro
 | `refactor` | Per-domain modules, pytest for the endpoints | ✅ [#10](https://github.com/IdoShturem/pulsecheck/pull/10) |
 | `chore/missing-tests` | Tests for tokens, monitor updates, input limits and `/health` failures | ✅ [#11](https://github.com/IdoShturem/pulsecheck/pull/11) |
 | `fix/input-limits` | Reject ids, names and URLs that exceed database limits | ✅ [#12](https://github.com/IdoShturem/pulsecheck/pull/12) |
-| `docs/comments-and-readme` | Docstrings and comments in `app/` | |
+| `docs/comments-and-readme` | Docstrings and comments in `app/` | ✅ [#13](https://github.com/IdoShturem/pulsecheck/pull/13) |
 
 ### Phase 2: Check engine
 - arq workers + scheduling.
@@ -52,6 +52,7 @@ Multi-region exists to tell "the site is down" apart from "there's a network pro
   `socket.create_connection` → `ssl` wrap → HTTP request), to time each stage.
 - `check_results` table with an index on `(monitor_id, checked_at)`.
 - Uptime % and p95 latency endpoints.
+- At the end of the phase: run the containers as a non-root user.
 - At the end of the phase: a full README (what the project does, how to run it
   and its tests).
 
